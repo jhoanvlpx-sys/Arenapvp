@@ -40,12 +40,12 @@
     small, .muted { color: #94a3b8; }
     canvas {
       width: 100%;
-      aspect-ratio: 600 / 245;
+      height: 230px;
       display: block;
       border-radius: 10px;
       border: 1px solid #2b394e;
       background: #0a0f17;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
     button {
       background: #2563eb;
@@ -137,7 +137,7 @@
 
   <div class="card" style="margin-bottom:14px;">
     <h2>Mapa de Campaña <small class="muted" id="mapStatus">Rutas activas</small></h2>
-    <canvas id="mapCanvas" width="600" height="245"></canvas>
+    <canvas id="mapCanvas" width="600" height="230"></canvas>
   </div>
 
   <div class="grid">
@@ -177,7 +177,8 @@
 
   <script>
     const STORAGE_KEY = "kingdom_map_siege_v2";
-    const HOME_POS = { x: 105, y: 122 };
+    const FALLBACK_KEY = "kingdom_modern_troops_v1";
+    const HOME_POS = { x: 95, y: 115 };
 
     const TOWN_TYPES = {
       iron: { label: "Hierro", resKey: "iron", resLabel: "Hierro", color: "#94a3b8", baseRates: { iron: 14, food: 3, wood: 3, gold: 3 } },
@@ -204,21 +205,21 @@
         mineLevel: 1,
         troops: { raider: 4, vanguard: 1, ifv: 0, tank: 0 },
         towns: [
-          { id: "t1", name: "Aldea Trigal", type: "food", defense: 22, stock: 75, sieged: false, mineYield: 8, x: 280, y: 52 },
-          { id: "t2", name: "Aserradero Norte", type: "wood", defense: 38, stock: 85, sieged: false, mineYield: 8, x: 300, y: 185 },
-          { id: "t3", name: "Veta Profunda", type: "iron", defense: 75, stock: 95, sieged: false, mineYield: 9, x: 425, y: 95 },
-          { id: "t4", name: "Bastión Áureo", type: "gold", defense: 140, stock: 120, sieged: false, mineYield: 10, x: 455, y: 190 },
-          { id: "t5", name: "Ciudadela Blindada", type: "iron", defense: 240, stock: 160, sieged: false, mineYield: 14, x: 535, y: 55 }
+          { id: "t1", name: "Aldea Trigal", type: "food", defense: 22, stock: 75, sieged: false, mineYield: 8, x: 265, y: 48 },
+          { id: "t2", name: "Aserradero Norte", type: "wood", defense: 38, stock: 85, sieged: false, mineYield: 8, x: 285, y: 175 },
+          { id: "t3", name: "Veta Profunda", type: "iron", defense: 75, stock: 95, sieged: false, mineYield: 9, x: 415, y: 88 },
+          { id: "t4", name: "Bastión Áureo", type: "gold", defense: 140, stock: 120, sieged: false, mineYield: 10, x: 445, y: 180 },
+          { id: "t5", name: "Ciudadela Blindada", type: "iron", defense: 240, stock: 160, sieged: false, mineYield: 14, x: 525, y: 52 }
         ]
       };
     }
 
     let state = loadState();
-    let march = null; // { targetX, targetY, startTime, duration, color, label }
+    let march = null;
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(FALLBACK_KEY);
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         const def = defaultState();
@@ -238,111 +239,123 @@
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
     }
 
     function logMsg(text) {
       const box = document.getElementById("logBox");
+      if (!box) return;
       const line = document.createElement("div");
       line.textContent = `[Día ${state.day}] ${text}`;
       box.appendChild(line);
       box.scrollTop = box.scrollHeight;
     }
 
-    const canvas = document.getElementById("mapCanvas");
-    const ctx = canvas.getContext("2d");
-
     function drawMap(now = performance.now()) {
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
+      try {
+        const canvas = document.getElementById("mapCanvas");
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
 
-      // Cuadrícula sutil de mapa
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
-      ctx.lineWidth = 1;
-      for (let gx = 40; gx < w; gx += 40) {
-        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
-      }
-      for (let gy = 40; gy < h; gy += 40) {
-        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
-      }
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#0a0f17";
+        ctx.fillRect(0, 0, w, h);
 
-      // Rutas desde tu pueblo a cada pueblo vecino
-      for (const t of state.towns) {
+        // Cuadrícula
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
+        ctx.lineWidth = 1;
+        for (let gx = 40; gx < w; gx += 40) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, h);
+          ctx.stroke();
+        }
+        for (let gy = 40; gy < h; gy += 40) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(w, gy);
+          ctx.stroke();
+        }
+
+        // Rutas
+        for (const t of state.towns) {
+          ctx.beginPath();
+          ctx.moveTo(HOME_POS.x, HOME_POS.y);
+          ctx.lineTo(t.x, t.y);
+          ctx.strokeStyle = t.sieged ? "rgba(251, 191, 36, 0.8)" : "rgba(148, 163, 184, 0.45)";
+          ctx.lineWidth = t.sieged ? 2.5 : 1.5;
+          ctx.stroke();
+        }
+
+        // Pueblos vecinos
+        ctx.textAlign = "center";
+        for (const t of state.towns) {
+          const info = TOWN_TYPES[t.type] || TOWN_TYPES.iron;
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, 13, 0, Math.PI * 2);
+          ctx.fillStyle = info.color;
+          ctx.fill();
+          ctx.lineWidth = t.sieged ? 3 : 1.5;
+          ctx.strokeStyle = t.sieged ? "#fbbf24" : "#f8fafc";
+          ctx.stroke();
+
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "bold 10px sans-serif";
+          ctx.fillText(t.name, t.x, t.y - 17);
+
+          ctx.fillStyle = t.sieged ? "#fbbf24" : "#94a3b8";
+          ctx.font = "9.5px sans-serif";
+          ctx.fillText(t.sieged ? `MINA +${t.mineYield}` : `Def ${t.defense}`, t.x, t.y + 24);
+        }
+
+        // Tu pueblo
+        const homeInfo = TOWN_TYPES[state.homeType] || TOWN_TYPES.iron;
         ctx.beginPath();
-        ctx.moveTo(HOME_POS.x, HOME_POS.y);
-        ctx.lineTo(t.x, t.y);
-        ctx.strokeStyle = t.sieged ? "rgba(251, 191, 36, 0.65)" : "rgba(100, 116, 139, 0.45)";
-        ctx.lineWidth = t.sieged ? 2.5 : 1.5;
-        ctx.setLineDash(t.sieged ? [] : [5, 5]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      // Pueblos vecinos
-      for (const t of state.towns) {
-        const info = TOWN_TYPES[t.type];
-        ctx.beginPath();
-        ctx.arc(t.x, t.y, 15, 0, Math.PI * 2);
-        ctx.fillStyle = info.color;
+        ctx.arc(HOME_POS.x, HOME_POS.y, 18, 0, Math.PI * 2);
+        ctx.fillStyle = "#2563eb";
         ctx.fill();
-        ctx.lineWidth = t.sieged ? 3 : 1.5;
-        ctx.strokeStyle = t.sieged ? "#fbbf24" : "#f8fafc";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = homeInfo.color;
         ctx.stroke();
 
         ctx.fillStyle = "#f8fafc";
         ctx.font = "bold 10.5px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(t.name, t.x, t.y - 20);
+        ctx.fillText("Tu Pueblo", HOME_POS.x, HOME_POS.y - 23);
+        ctx.fillStyle = "#93c5fd";
+        ctx.font = "9.5px sans-serif";
+        ctx.fillText(homeInfo.label, HOME_POS.x, HOME_POS.y + 29);
 
-        ctx.fillStyle = t.sieged ? "#fbbf24" : "#94a3b8";
-        ctx.font = "10px sans-serif";
-        ctx.fillText(t.sieged ? `MINANDO +${t.mineYield}` : `Def ${t.defense}`, t.x, t.y + 27);
-      }
+        // Marcha animada
+        if (march) {
+          const p = Math.min(1, (now - march.startTime) / march.duration);
+          const mx = HOME_POS.x + (march.targetX - HOME_POS.x) * p;
+          const my = HOME_POS.y + (march.targetY - HOME_POS.y) * p;
 
-      // Tu pueblo principal
-      const homeInfo = TOWN_TYPES[state.homeType] || TOWN_TYPES.iron;
-      ctx.beginPath();
-      ctx.arc(HOME_POS.x, HOME_POS.y, 20, 0, Math.PI * 2);
-      ctx.fillStyle = "#2563eb";
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = homeInfo.color;
-      ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(mx, my, 7, 0, Math.PI * 2);
+          ctx.fillStyle = march.color;
+          ctx.fill();
 
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "bold 11px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Tu Pueblo", HOME_POS.x, HOME_POS.y - 25);
-      ctx.fillStyle = "#93c5fd";
-      ctx.font = "10px sans-serif";
-      ctx.fillText(`(${homeInfo.label})`, HOME_POS.x, HOME_POS.y + 33);
+          ctx.fillStyle = "#fde047";
+          ctx.font = "bold 10.5px sans-serif";
+          ctx.fillText(march.label, mx, my - 12);
 
-      // Marcha animada de tropas si hay una activa
-      if (march) {
-        const p = Math.min(1, (now - march.startTime) / march.duration);
-        const mx = HOME_POS.x + (march.targetX - HOME_POS.x) * p;
-        const my = HOME_POS.y + (march.targetY - HOME_POS.y) * p;
-
-        ctx.beginPath();
-        ctx.arc(mx, my, 7, 0, Math.PI * 2);
-        ctx.fillStyle = march.color;
-        ctx.fill();
-        ctx.strokeStyle = "#090d14";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.fillStyle = "#fde047";
-        ctx.font = "bold 11px sans-serif";
-        ctx.fillText(march.label, mx, my - 12);
-
-        if (p < 1) {
-          requestAnimationFrame(drawMap);
-        } else {
-          march = null;
-          document.getElementById("mapStatus").textContent = "Rutas activas";
-          drawMap();
+          if (p < 1) {
+            requestAnimationFrame(drawMap);
+          } else {
+            march = null;
+            const st = document.getElementById("mapStatus");
+            if (st) st.textContent = "Rutas activas";
+            drawMap();
+          }
         }
+      } catch (err) {
+        const st = document.getElementById("mapStatus");
+        if (st) st.textContent = "Aviso mapa: " + err.message;
       }
     }
 
@@ -355,7 +368,8 @@
         color,
         label
       };
-      document.getElementById("mapStatus").textContent = `Marcha en curso hacia ${town.name}...`;
+      const st = document.getElementById("mapStatus");
+      if (st) st.textContent = `Marcha hacia ${town.name}...`;
       requestAnimationFrame(drawMap);
     }
 
@@ -371,7 +385,7 @@
 
       for (const town of state.towns) {
         if (town.sieged) {
-          const rKey = TOWN_TYPES[town.type].resKey;
+          const rKey = (TOWN_TYPES[town.type] || TOWN_TYPES.iron).resKey;
           const mined = Math.floor(town.mineYield * (1 + (state.mineLevel - 1) * 0.2));
           prod[rKey] += mined;
         }
@@ -413,8 +427,7 @@
 
       const army = getArmySummary();
       const needed = town.sieged ? Math.max(12, Math.floor(town.defense * 0.65)) : town.defense;
-      const rKey = TOWN_TYPES[town.type].resKey;
-      const rLabel = TOWN_TYPES[town.type].resLabel;
+      const info = TOWN_TYPES[town.type] || TOWN_TYPES.iron;
 
       if (army.power < needed) {
         const lostName = loseOneUnit();
@@ -432,22 +445,22 @@
       if (mode === "loot") {
         const looted = Math.min(town.stock, Math.max(15, Math.floor(town.stock * 0.45)));
         town.stock -= looted;
-        state[rKey] += looted;
+        state[info.resKey] += looted;
         town.defense = Math.max(10, town.defense - 5);
-        triggerMarch(town, `+${looted} ${rLabel}`, "#f87171");
-        logMsg(`¡Saqueaste ${town.name}! Obtuviste +${looted} de ${rLabel}.`);
+        triggerMarch(town, `+${looted} ${info.resLabel}`, "#f87171");
+        logMsg(`¡Saqueaste ${town.name}! Obtuviste +${looted} de ${info.resLabel}.`);
       } else if (mode === "siege") {
         if (!town.sieged) {
           town.sieged = true;
           town.defense += 8;
           triggerMarch(town, "ASEDIO", "#fbbf24");
-          logMsg(`¡${town.name} quedó SITIADO / MINANDO! Extraerá ${rLabel} cada día para ti.`);
+          logMsg(`¡${town.name} quedó SITIADO / MINANDO! Extraerá ${info.resLabel} cada día para ti.`);
         } else {
           const bonusLoot = Math.min(town.stock, 18);
           town.stock -= bonusLoot;
-          state[rKey] += bonusLoot;
-          triggerMarch(town, `+${bonusLoot} ${rLabel}`, "#fbbf24");
-          logMsg(`Reforzaste el asedio en ${town.name} y saqueaste +${bonusLoot} de ${rLabel}.`);
+          state[info.resKey] += bonusLoot;
+          triggerMarch(town, `+${bonusLoot} ${info.resLabel}`, "#fbbf24");
+          logMsg(`Reforzaste el asedio en ${town.name} y saqueaste +${bonusLoot} de ${info.resLabel}.`);
         }
       }
 
@@ -478,7 +491,7 @@
 
       for (const town of state.towns) {
         if (town.sieged) {
-          const rLabel = TOWN_TYPES[town.type].resLabel;
+          const rLabel = (TOWN_TYPES[town.type] || TOWN_TYPES.iron).resLabel;
           logMsg(`Minado en ${town.name}: sumaste +${town.mineYield} de ${rLabel} a la producción diaria.`);
         } else {
           town.stock += 7;
@@ -524,38 +537,28 @@
     }
 
     function render() {
-      const tInfo = TOWN_TYPES[state.homeType] || TOWN_TYPES.iron;
-      const prod = getDailyProduction();
-      const army = getArmySummary();
+      try {
+        const tInfo = TOWN_TYPES[state.homeType] || TOWN_TYPES.iron;
+        const prod = getDailyProduction();
+        const army = getArmySummary();
 
-      document.getElementById("homeTypeBadge").textContent = `Especialidad: ${tInfo.label}`;
-      document.getElementById("homeTypeSelect").value = state.homeType;
+        document.getElementById("homeTypeBadge").textContent = `Especialidad: ${tInfo.label}`;
+        document.getElementById("homeTypeSelect").value = state.homeType;
 
-      document.getElementById("resGrid").innerHTML = `
-        <div class="box"><small class="muted">DÍA</small><div><strong>${state.day}</strong></div></div>
-        <div class="box"><small class="muted">FUERZA TOTAL</small><div><strong>${army.power}</strong> (${army.totalUnits} und.)</div></div>
-        <div class="box"><small class="muted">COMIDA</small><div><strong>${state.food}</strong> <small class="muted">(+${prod.food} / -${army.foodUpkeep})</small></div></div>
-        <div class="box"><small class="muted">HIERRO</small><div><strong>${state.iron}</strong> <small class="muted">(+${prod.iron}/día)</small></div></div>
-        <div class="box"><small class="muted">MADERA</small><div><strong>${state.wood}</strong> <small class="muted">(+${prod.wood}/día)</small></div></div>
-        <div class="box"><small class="muted">ORO</small><div><strong>${state.gold}</strong> <small class="muted">(+${prod.gold} / -${army.goldUpkeep})</small></div></div>
-      `;
+        document.getElementById("resGrid").innerHTML = `
+          <div class="box"><small class="muted">DÍA</small><div><strong>${state.day}</strong></div></div>
+          <div class="box"><small class="muted">FUERZA TOTAL</small><div><strong>${army.power}</strong> (${army.totalUnits} und.)</div></div>
+          <div class="box"><small class="muted">COMIDA</small><div><strong>${state.food}</strong> <small class="muted">(+${prod.food} / -${army.foodUpkeep})</small></div></div>
+          <div class="box"><small class="muted">HIERRO</small><div><strong>${state.iron}</strong> <small class="muted">(+${prod.iron}/día)</small></div></div>
+          <div class="box"><small class="muted">MADERA</small><div><strong>${state.wood}</strong> <small class="muted">(+${prod.wood}/día)</small></div></div>
+          <div class="box"><small class="muted">ORO</small><div><strong>${state.gold}</strong> <small class="muted">(+${prod.gold} / -${army.goldUpkeep})</small></div></div>
+        `;
 
-      document.getElementById("ratesBox").innerHTML = `
-        Extracción / Canteras: <strong>Nv. ${state.mineLevel}</strong> · Principal de tu pueblo: <strong>${tInfo.resLabel}</strong>
-      `;
+        document.getElementById("ratesBox").innerHTML = `
+          Extracción / Canteras: <strong>Nv. ${state.mineLevel}</strong> · Principal de tu pueblo: <strong>${tInfo.resLabel}</strong>
+        `;
 
-      document.getElementById("troopsSummary").innerHTML = TROOP_TYPES.map((t) => {
-        const c = state.troops[t.key] || 0;
-        const isMod = t.era === "Moderna";
-        return `<span class="pill ${isMod ? "modern" : ""}">${t.name}: <strong>${c}</strong></span>`;
-      }).join("");
-
-      document.getElementById("townsBox").innerHTML = state.towns.map((t) => {
-        const info = TOWN_TYPES[t.type];
-        const reqDef = t.sieged ? Math.max(12, Math.floor(t.defense * 0.65)) : t.defense;
-        return `
-          <div class="town-item">
-            <div>
-              <strong>${t.name}</strong>
-              <span class="pill">${info.resLabel}</span>
-              ${t.sieged ?
+        document.getElementById("troopsSummary").innerHTML = TROOP_TYPES.map((t) => {
+          const c = state.troops[t.key] || 0;
+          const isMod = t.era === "Moderna";
+          return `<span class="pill ${isMod ? "modern" : ""}">${t.name}: 
