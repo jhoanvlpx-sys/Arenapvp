@@ -3,321 +3,247 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>El Bruto HTML5 — Arena & Tienda</title>
+  <title>Kingdom HTML5 — Asedio, Minado y Fuerzas Modernas</title>
   <style>
-    :root {
-      --bg: #0c0f14;
-      --panel: #151b24;
-      --panel-2: #1c2430;
-      --border: #2a3648;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --blue: #3b82f6;
-      --blue-h: #2563eb;
-      --green: #22c55e;
-      --green-h: #16a34a;
-      --red: #ef4444;
-      --gold: #facc15;
-    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 14px;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #172030 0%, var(--bg) 55%);
-      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0d121a;
+      color: #f1f5f9;
     }
-    .app {
-      max-width: 1240px;
-      margin: 0 auto;
-    }
-    .header {
+    .topbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
-    }
-    .header h1 {
-      margin: 0;
-      font-size: 20px;
-      letter-spacing: 0.3px;
-    }
-    .header p {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .wallet {
-      display: flex;
-      align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
-    }
-    .coins-pill {
-      background: rgba(250, 204, 21, 0.12);
-      border: 1px solid rgba(250, 204, 21, 0.45);
-      color: var(--gold);
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 14px;
+      background: #17202e;
+      border: 1px solid #2b394e;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
     }
     .grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(315px, 1fr));
       gap: 14px;
     }
-    @media (max-width: 1020px) {
-      .grid { grid-template-columns: 1fr; }
-    }
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: #17202e;
+      border: 1px solid #2b394e;
+      border-radius: 12px;
       padding: 14px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
     }
-    .card h2 {
-      margin: 0 0 10px;
-      font-size: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .card h3 {
-      margin: 12px 0 6px;
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--muted);
-    }
-    canvas {
-      width: 100%;
-      aspect-ratio: 600 / 260;
-      display: block;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #0b1018;
-    }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    h1, h2, h3 { margin: 0 0 8px; }
+    small, .muted { color: #94a3b8; }
     button {
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 600;
+      background: #2563eb;
       color: #fff;
-      background: var(--blue);
+      border: none;
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
-      transition: transform 0.06s ease, background 0.15s ease;
     }
-    button:hover:not(:disabled) { background: var(--blue-h); }
-    button:active:not(:disabled) { transform: scale(0.98); }
-    button:disabled {
-      background: #283242;
-      color: #64748b;
-      cursor: not-allowed;
-    }
-    button.btn-green { background: var(--green); color: #052e16; }
-    button.btn-green:hover:not(:disabled) { background: var(--green-h); color: #fff; }
-    button.btn-ghost { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
-    button.btn-ghost:hover:not(:disabled) { background: #263142; }
-    button.active-speed { outline: 2px solid var(--gold); }
-
-    .result-banner {
-      margin-top: 10px;
-      min-height: 22px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-    .log {
-      margin-top: 8px;
-      background: #090c11;
-      border: 1px solid #1e2836;
-      border-radius: 10px;
-      padding: 10px;
-      max-height: 210px;
-      overflow-y: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      line-height: 1.45;
-      color: #cbd5e1;
-    }
-    .stats-grid {
+    button:hover:not(:disabled) { background: #1d4ed8; }
+    button:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
+    button.green { background: #16a34a; }
+    button.green:hover:not(:disabled) { background: #15803d; }
+    button.red { background: #dc2626; }
+    button.red:hover:not(:disabled) { background: #b91c1c; }
+    button.amber { background: #d97706; }
+    button.amber:hover:not(:disabled) { background: #b45309; }
+    button.gray { background: #374151; }
+    .res-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-bottom: 10px;
     }
-    .stat-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
+    .box {
+      background: #101722;
+      border: 1px solid #243144;
       border-radius: 8px;
       padding: 8px 10px;
       font-size: 13px;
     }
-    .stat-box span { color: var(--muted); display: block; font-size: 11px; }
-    .stat-box strong { font-size: 15px; }
-    .badges { margin-top: 4px; }
-    .badge {
-      display: inline-block;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      margin: 2px 4px 2px 0;
-    }
-    .badge.eq {
-      border-color: var(--green);
-      color: #86efac;
-    }
-    .shop-list {
-      max-height: 165px;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-    .shop-row {
+    .town-item, .row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 7px 4px;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 8px 4px;
+      border-bottom: 1px solid #243144;
       font-size: 12.5px;
     }
-    .shop-row:last-child { border-bottom: none; }
-    .shop-meta { color: var(--muted); font-size: 11px; display: block; }
+    .town-item:last-child, .row:last-child { border-bottom: none; }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #223044;
+      color: #cbd5e1;
+      margin-left: 4px;
+    }
+    .pill.siege {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+    .pill.modern {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+    .troop-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .log {
+      background: #090d14;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px;
+      max-height: 260px;
+      overflow-y: auto;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="header">
-      <div>
-        <h1>EL BRUTO — ARENA & TIENDA HTML5</h1>
-        <p>Motor traducido desde Data.hx, Gladiator.hx y Arena.hx con tienda sin azar</p>
+  <div class="topbar">
+    <div>
+      <h1>Kingdom HTML5 — Asedio, Minado y Fuerzas Modernas</h1>
+      <small>Especialidad por pueblo + saqueo/minado de vecinos + progresión hasta unidades modernas (Tanques)</small>
+    </div>
+    <div>
+      <button class="green" id="nextDayBtn">Avanzar Día / Turno</button>
+      <button class="gray" id="resetBtn">Reiniciar</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- TU PUEBLO Y FUERZAS -->
+    <div class="card">
+      <h2>Tu Pueblo <span class="pill" id="homeTypeBadge">Hierro</span></h2>
+      <div style="margin-bottom:10px;">
+        <label class="muted" style="font-size:12px;">Tipo de pueblo principal: </label>
+        <select id="homeTypeSelect" style="background:#101722;color:#f1f5f9;border:1px solid #2b394e;border-radius:6px;padding:4px 8px;">
+          <option value="iron">Pueblo de Hierro (+Hierro)</option>
+          <option value="food">Pueblo de Comida (+Comida)</option>
+          <option value="wood">Pueblo de Madera (+Madera)</option>
+          <option value="gold">Pueblo de Oro (+Oro)</option>
+        </select>
       </div>
-      <div class="wallet">
-        <div class="coins-pill">Monedas: <span id="coinsVal">0</span></div>
-        <button class="btn-ghost" id="resetBtn">Reiniciar</button>
-      </div>
+
+      <div class="res-grid" id="resGrid"></div>
+      <div class="box" style="margin-bottom:10px;" id="ratesBox"></div>
+
+      <h3>Fuerzas Activas</h3>
+      <div class="troop-badges" id="troopsSummary"></div>
+
+      <h3>Tienda de Tropas y Mejoras</h3>
+      <div id="shopBox"></div>
     </div>
 
-    <div class="grid">
-      <!-- ARENA ANIMADA -->
-      <div class="card">
-        <h2>
-          <span>Arena de Combate</span>
-          <small id="matchInfo" style="font-size:12px;color:var(--muted);">Listo</small>
-        </h2>
-        <canvas id="gameCanvas" width="600" height="260"></canvas>
-        <div class="controls">
-          <button class="btn-green" id="fightBtn">Pelear</button>
-          <button class="btn-ghost active-speed" id="speed1Btn" data-speed="1">1x</button>
-          <button class="btn-ghost" id="speed2Btn" data-speed="2">2x</button>
-          <button class="btn-ghost" id="instantBtn">Resultado Directo</button>
-        </div>
-        <div class="result-banner" id="bannerVal"></div>
-        <div class="log" id="logVal">Compra mejoras o pulsa "Pelear" para iniciar el combate.</div>
-      </div>
+    <!-- PUEBLOS VECINOS -->
+    <div class="card">
+      <h2>Pueblos Cercanos (Atacar / Minar)</h2>
+      <small class="muted">Saquéales recursos al ganar o déjalos asediados/minando cada día.</small>
+      <div id="townsBox" style="margin-top:8px;"></div>
+    </div>
 
-      <!-- PERFIL DEL BRUTO -->
-      <div class="card">
-        <h2>Tu Bruto <small id="lvlTag" style="color:var(--gold);">Nv. 1</small></h2>
-        <div class="stats-grid" id="statsGrid"></div>
-        <div style="font-size:13px;">
-          <strong>Arma equipada:</strong> <span id="eqWeaponVal" style="color:#93c5fd;">HANDS</span>
-        </div>
-        <h3>Armas</h3>
-        <div class="badges" id="weaponsList"></div>
-        <h3>Mascotas</h3>
-        <div class="badges" id="followersList"></div>
-        <h3>Súpers y Permanentes</h3>
-        <div class="badges" id="skillsList"></div>
-      </div>
-
-      <!-- TIENDA -->
-      <div class="card">
-        <h2>Tienda</h2>
-        <h3>Estadísticas</h3>
-        <div id="statShop"></div>
-
-        <h3>Armas</h3>
-        <div class="shop-list" id="weaponShop"></div>
-
-        <h3>Mascotas</h3>
-        <div id="followerShop"></div>
-
-        <h3>Súpers y Permanentes</h3>
-        <div class="shop-list" id="skillShop"></div>
-      </div>
+    <!-- REGISTRO -->
+    <div class="card">
+      <h2>Crónica del Reino</h2>
+      <div class="log" id="logBox">Día 1 iniciado. Arma tus tropas, ataca pueblos cercanos o avanza el día.</div>
     </div>
   </div>
 
   <script>
-    // Catálogo extendido basado en Data.hx
-    const WEAPONS = [
-      { id: "HANDS", deg: 5, tempo: 120, rip: 0, rap: 20, dod: 10, per: 0, par: -25, dt: 0, type: "Brawl", color: "#94a3b8", price: 0 },
-      { id: "KNIFE", deg: 7, tempo: 60, rip: 0, rap: 50, dod: 10, per: 0, par: 0, dt: 1, type: "Brawl", color: "#e2e8f0", price: 80 },
-      { id: "SWORD", deg: 10, tempo: 120, rip: 10, rap: 0, dod: 0, per: 0, par: 15, dt: 1, type: "Brawl", color: "#60a5fa", price: 100 },
-      { id: "STICK", deg: 6, tempo: 100, rip: 30, rap: 0, dod: 5, per: 0, par: 25, dt: 2, type: "Brawl", color: "#d97706", price: 90 },
-      { id: "AXE", deg: 17, tempo: 150, rip: 0, rap: 0, dod: 0, per: 0, par: -10, dt: 3, type: "Brawl", color: "#f97316", price: 160 },
-      { id: "TRIDENT", deg: 14, tempo: 140, rip: 5, rap: 0, dod: 0, per: 0, par: 0, dt: 2, type: "Brawl", color: "#38bdf8", price: 220 },
-      { id: "SCIMETAR", deg: 10, tempo: 80, rip: 0, rap: 20, dod: 0, per: 0, par: 10, dt: 1, type: "Brawl", color: "#a78bfa", price: 260 },
-      { id: "POELE", deg: 17, tempo: 120, rip: 0, rap: 0, dod: 0, per: 0, par: 40, dt: 4, type: "Brawl", color: "#cbd5e1", price: 210 },
-      { id: "WHIP", deg: 10, tempo: 150, rip: -10, rap: 30, dod: 30, per: -20, par: -20, dt: 7, type: "Brawl", color: "#f472b6", price: 330 },
-      { id: "BIG_SWORD", deg: 28, tempo: 180, rip: 0, rap: -10, dod: -20, per: -20, par: 0, dt: 1, type: "Brawl", color: "#818cf8", price: 320 },
-      { id: "HAMMER", deg: 55, tempo: 230, rip: -20, rap: -30, dod: -40, per: 50, par: -50, dt: 4, type: "Brawl", color: "#fb7185", price: 350 },
-      { id: "POIREAU", deg: 5, tempo: 110, rip: 100, rap: 100, dod: 0, per: 200, par: -50, dt: 4, type: "Brawl", color: "#4ade80", price: 380 },
-      { id: "SHURIKEN", deg: 3, tempo: 12, rip: 0, rap: 0, dod: 15, per: 0, par: -10, dt: 6, type: "Throw", color: "#fde047", price: 240 }
-    ];
+    const STORAGE_KEY = "kingdom_modern_troops_v1";
 
-    const FOLLOWERS_DB = {
-      DOG_0: { id: "DOG_0", name: "Perro", force: 6, agility: 5, speed: 3, life: 36, init: 14, price: 150, color: "#d97706" },
-      PANTHER: { id: "PANTHER", name: "Pantera", force: 23, agility: 16, speed: 24, life: 64, init: 22, price: 650, color: "#8b5cf6" },
-      BEAR: { id: "BEAR", name: "Oso", force: 40, agility: 2, speed: 1, life: 115, init: 36, price: 700, color: "#92400e" }
+    const TOWN_TYPES = {
+      iron: { label: "Hierro", resKey: "iron", resLabel: "Hierro", baseRates: { iron: 14, food: 3, wood: 3, gold: 3 } },
+      food: { label: "Comida", resKey: "food", resLabel: "Comida", baseRates: { iron: 2, food: 16, wood: 3, gold: 3 } },
+      wood: { label: "Madera", resKey: "wood", resLabel: "Madera", baseRates: { iron: 3, food: 3, wood: 15, gold: 3 } },
+      gold: { label: "Oro", resKey: "gold", resLabel: "Oro", baseRates: { iron: 2, food: 3, wood: 3, gold: 14 } }
     };
 
-    const SKILLS_DB = [
-      { id: "BOMB", kind: "super", uses: 2, label: "Bomba (daño a rivales)", price: 220 },
-      { id: "MEDECINE", kind: "super", uses: 1, label: "Medicina (cura PV)", price: 180 },
-      { id: "BRUTE", kind: "super", uses: 1, label: "Furia Bruta (x2 daño)", price: 170 },
-      { id: "SUPER_FORCE", kind: "perm", label: "Súper Fuerza (+3 y x1.5)", price: 260 },
-      { id: "SUPER_AGILITY", kind: "perm", label: "Súper Agilidad (+3 y x1.5)", price: 260 },
-      { id: "SUPER_SPEED", kind: "perm", label: "Súper Velocidad (+3 y x1.5)", price: 260 },
-      { id: "SUPER_LIFE", kind: "perm", label: "Súper Vida (+3 y x1.5)", price: 260 },
-      { id: "SHIELD", kind: "perm", label: "Escudo (+45 Parada)", price: 220 },
-      { id: "ARMOR", kind: "perm", label: "Armadura (+5 Armadura)", price: 240 },
-      { id: "SURVIVAL", kind: "perm", label: "Supervivencia (1 vez a 1 PV)", price: 320 }
+    const TROOP_TYPES = [
+      {
+        key: "raider",
+        name: "Asaltantes",
+        era: "Base",
+        power: 5,
+        foodUpkeep: 1,
+        goldUpkeep: 1,
+        cost: { gold: 20, iron: 0, wood: 5 },
+        desc: "Rápidos y baratos para saquear al inicio."
+      },
+      {
+        key: "vanguard",
+        name: "Guardia Blindada",
+        era: "Pesada",
+        power: 14,
+        foodUpkeep: 2,
+        goldUpkeep: 3,
+        cost: { gold: 45, iron: 15, wood: 10 },
+        desc: "Buen aguante para sostener asedios."
+      },
+      {
+        key: "ifv",
+        name: "Transporte Blindado",
+        era: "Moderna",
+        power: 32,
+        foodUpkeep: 2,
+        goldUpkeep: 7,
+        cost: { gold: 95, iron: 40, wood: 15 },
+        desc: "Movilidad mecanizada y cañón ligero."
+      },
+      {
+        key: "tank",
+        name: "Tanque Principal",
+        era: "Moderna",
+        power: 68,
+        foodUpkeep: 3,
+        goldUpkeep: 15,
+        cost: { gold: 180, iron: 85, wood: 20 },
+        desc: "Blindaje pesado y gran potencia para romper bastiones."
+      }
     ];
-
-    const SAVE_KEY = "el_bruto_animated_v3";
-    let speedMult = 1;
-    let fighting = false;
-    let rafId = null;
 
     function defaultState() {
       return {
-        coins: 250,
-        lvl: 1,
-        baseCaracs: { force: 4, agility: 4, speed: 4, lifeMax: 4 },
-        equippedWeapon: "HANDS",
-        ownedWeapons: ["HANDS"],
-        ownedFollowers: [],
-        ownedSupers: [],
-        ownedPermanents: []
+        day: 1,
+        homeType: "iron",
+        food: 110,
+        wood: 95,
+        iron: 75,
+        gold: 140,
+        mineLevel: 1,
+        troops: {
+          raider: 4,
+          vanguard: 1,
+          ifv: 0,
+          tank: 0
+        },
+        towns: [
+          { id: "t1", name: "Aldea Trigal", type: "food", defense: 22, stock: 75, sieged: false, mineYield: 8 },
+          { id: "t2", name: "Aserradero Norte", type: "wood", defense: 38, stock: 85, sieged: false, mineYield: 8 },
+          { id: "t3", name: "Veta Profunda", type: "iron", defense: 75, stock: 95, sieged: false, mineYield: 9 },
+          { id: "t4", name: "Bastión Áureo", type: "gold", defense: 140, stock: 120, sieged: false, mineYield: 10 },
+          { id: "t5", name: "Ciudadela Blindada", type: "iron", defense: 240, stock: 160, sieged: false, mineYield: 14 }
+        ]
       };
     }
 
@@ -325,671 +251,300 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...parsed,
+          troops: { ...defaultState().troops, ...(parsed.troops || {}) }
+        };
       } catch {
         return defaultState();
       }
     }
 
     function saveState() {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function calcStats(profile) {
-      let force = profile.baseCaracs.force;
-      let agility = profile.baseCaracs.agility;
-      let speed = profile.baseCaracs.speed;
-      let lifeMax = profile.baseCaracs.lifeMax;
-      let mf = 1, ma = 1, ms = 1, ml = 1;
-      let parry = 0, armor = 0, flSurvival = false;
-      const dmgCoef = [1, 1, 1, 1, 1, 1, 1, 1];
-
-      for (const p of profile.ownedPermanents || []) {
-        if (p === "SUPER_FORCE") { force += 3; mf *= 1.5; }
-        if (p === "SUPER_AGILITY") { agility += 3; ma *= 1.5; }
-        if (p === "SUPER_SPEED") { speed += 3; ms *= 1.5; }
-        if (p === "SUPER_LIFE") { lifeMax += 3; ml *= 1.5; }
-        if (p === "SHIELD") parry += 45;
-        if (p === "ARMOR") { armor += 5; ms *= 0.9; }
-        if (p === "SURVIVAL") flSurvival = true;
-      }
-
-      force = Math.floor(force * mf);
-      agility = Math.floor(agility * ma);
-      speed = Math.floor(speed * ms);
-      lifeMax = Math.floor(lifeMax * ml);
-      const maxLife = Math.floor(50 + (lifeMax + (profile.lvl || 1) * 0.25) * 6);
-
-      return { force, agility, speed, lifeMax, maxLife, parry, armor, flSurvival, dmgCoef };
+    function logMsg(text) {
+      const box = document.getElementById("logBox");
+      const line = document.createElement("div");
+      line.textContent = `[Día ${state.day}] ${text}`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
     }
 
-    function createRng(seed = 1) {
-      let s = (seed >>> 0) || 1;
-      return {
-        rand() {
-          s = (1664525 * s + 1013904223) >>> 0;
-          return s / 4294967296;
-        },
-        random(n) {
-          return n <= 0 ? 0 : Math.floor(this.rand() * n);
-        }
+    function getDailyProduction() {
+      const tInfo = TOWN_TYPES[state.homeType] || TOWN_TYPES.iron;
+      const mult = 1 + (state.mineLevel - 1) * 0.25;
+      const prod = {
+        food: Math.floor(tInfo.baseRates.food * mult),
+        wood: Math.floor(tInfo.baseRates.wood * mult),
+        iron: Math.floor(tInfo.baseRates.iron * mult),
+        gold: Math.floor(tInfo.baseRates.gold * mult)
       };
+
+      for (const town of state.towns) {
+        if (town.sieged) {
+          const rKey = TOWN_TYPES[town.type].resKey;
+          const mined = Math.floor(town.mineYield * (1 + (state.mineLevel - 1) * 0.2));
+          prod[rKey] += mined;
+        }
+      }
+      return prod;
     }
 
-    function makeEnemy(lvl) {
-      const pool = WEAPONS.slice(1);
-      const wp = pool[(lvl * 3 + Math.floor(Math.random() * pool.length)) % pool.length];
-      return {
-        name: `Rival Nv.${lvl}`,
-        lvl,
-        equippedWeapon: wp.id,
-        ownedFollowers: lvl >= 3 ? ["DOG_0"] : lvl >= 6 ? ["PANTHER"] : [],
-        ownedSupers: lvl >= 2 ? ["BRUTE"] : [],
-        ownedPermanents: lvl >= 4 ? ["ARMOR"] : [],
-        baseCaracs: {
-          force: 3 + lvl * 2,
-          agility: 3 + lvl * 2,
-          speed: 3 + lvl * 2,
-          lifeMax: 3 + lvl * 2
-        }
-      };
+    function getArmySummary() {
+      let power = state.mineLevel * 3;
+      let foodUpkeep = 0;
+      let goldUpkeep = 0;
+      let totalUnits = 0;
+
+      for (const t of TROOP_TYPES) {
+        const count = state.troops[t.key] || 0;
+        totalUnits += count;
+        power += count * t.power;
+        foodUpkeep += count * t.foodUpkeep;
+        goldUpkeep += count * t.goldUpkeep;
+      }
+
+      return { power, foodUpkeep, goldUpkeep, totalUnits };
     }
 
-    function buildCombatSequence(player, enemy) {
-      const rng = createRng((Date.now() % 999983) + 42);
-      const pStats = calcStats(player);
-      const eStats = calcStats(enemy);
-      const pWp = WEAPONS.find((w) => w.id === player.equippedWeapon) || WEAPONS[0];
-      const eWp = WEAPONS.find((w) => w.id === enemy.equippedWeapon) || WEAPONS[0];
-
-      const units = [
-        {
-          uid: "p0",
-          name: "Tu Bruto",
-          team: 0,
-          isPet: false,
-          bodyColor: "#38bdf8",
-          baseX: 145,
-          baseY: 162,
-          life: pStats.maxLife,
-          maxLife: pStats.maxLife,
-          stats: pStats,
-          wp: { ...pWp },
-          supers: (player.ownedSupers || []).map((id) => ({ id, uses: id === "BOMB" ? 2 : 1 })),
-          brute: false,
-          init: rng.rand() * 10
-        },
-        {
-          uid: "e0",
-          name: enemy.name,
-          team: 1,
-          isPet: false,
-          bodyColor: "#f87171",
-          baseX: 455,
-          baseY: 162,
-          life: eStats.maxLife,
-          maxLife: eStats.maxLife,
-          stats: eStats,
-          wp: { ...eWp },
-          supers: (enemy.ownedSupers || []).map((id) => ({ id, uses: 1 })),
-          brute: false,
-          init: rng.rand() * 10
+    function loseOneUnit() {
+      const priority = ["raider", "vanguard", "ifv", "tank"];
+      for (const k of priority) {
+        if ((state.troops[k] || 0) > 0) {
+          state.troops[k] -= 1;
+          const info = TROOP_TYPES.find((x) => x.key === k);
+          return info ? info.name : k;
         }
-      ];
-
-      (player.ownedFollowers || []).forEach((fId, i) => {
-        const fd = FOLLOWERS_DB[fId];
-        if (!fd) return;
-        units.push({
-          uid: "pf" + i,
-          name: fd.name,
-          team: 0,
-          isPet: true,
-          bodyColor: fd.color,
-          baseX: 90 - i * 24,
-          baseY: 184,
-          life: fd.life,
-          maxLife: fd.life,
-          stats: { force: fd.force, agility: fd.agility, speed: fd.speed, parry: 0, armor: 0, flSurvival: false, dmgCoef: [1,1,1,1,1,1,1,1] },
-          wp: { id: "FANGS", deg: 6, tempo: 110, rip: 0, rap: 15, dod: 10, per: 0, par: 0, dt: 0, type: "Brawl", color: "#fbbf24" },
-          supers: [],
-          brute: false,
-          init: fd.init + rng.rand() * 8
-        });
-      });
-
-      (enemy.ownedFollowers || []).forEach((fId, i) => {
-        const fd = FOLLOWERS_DB[fId];
-        if (!fd) return;
-        units.push({
-          uid: "ef" + i,
-          name: fd.name + " rival",
-          team: 1,
-          isPet: true,
-          bodyColor: fd.color,
-          baseX: 510 + i * 24,
-          baseY: 184,
-          life: fd.life,
-          maxLife: fd.life,
-          stats: { force: fd.force, agility: fd.agility, speed: fd.speed, parry: 0, armor: 0, flSurvival: false, dmgCoef: [1,1,1,1,1,1,1,1] },
-          wp: { id: "FANGS", deg: 6, tempo: 110, rip: 0, rap: 15, dod: 10, per: 0, par: 0, dt: 0, type: "Brawl", color: "#fbbf24" },
-          supers: [],
-          brute: false,
-          init: fd.init + rng.rand() * 8
-        });
-      });
-
-      const events = [];
-      const logs = [];
-      let winner = null;
-
-      function snapLife() {
-        const map = {};
-        for (const u of units) map[u.uid] = Math.max(0, u.life);
-        return map;
       }
-
-      for (let t = 0; t < 280; t++) {
-        const alive = units.filter((u) => u.life > 0);
-        if (!alive.some((u) => u.team === 0 && !u.isPet)) { winner = 1; break; }
-        if (!alive.some((u) => u.team === 1 && !u.isPet)) { winner = 0; break; }
-
-        alive.sort((a, b) => a.init - b.init);
-        const att = alive[0];
-        const targets = alive.filter((u) => u.team !== att.team);
-        if (!targets.length) { winner = att.team; break; }
-        const def = targets[rng.random(targets.length)];
-
-        const sup = att.supers.find((s) => s.uses > 0 && rng.rand() < 0.25);
-        if (sup) {
-          sup.uses -= 1;
-          if (sup.id === "BOMB") {
-            const dmg = 18 + rng.random(10);
-            for (const z of targets) z.life -= dmg;
-            const text = `${att.name} lanza BOMBA (-${dmg} PV).`;
-            logs.push(text);
-            events.push({
-              kind: "bomb",
-              attUid: att.uid,
-              defUid: def.uid,
-              popup: `-${dmg} BOMBA`,
-              popupColor: "#facc15",
-              text,
-              lifeMap: snapLife()
-            });
-          } else if (sup.id === "MEDECINE") {
-            const heal = Math.max(12, Math.floor((att.maxLife - att.life) * 0.35));
-            att.life = Math.min(att.maxLife, att.life + heal);
-            const text = `${att.name} usa MEDICINA (+${heal} PV).`;
-            logs.push(text);
-            events.push({
-              kind: "heal",
-              attUid: att.uid,
-              defUid: att.uid,
-              popup: `+${heal} PV`,
-              popupColor: "#4ade80",
-              text,
-              lifeMap: snapLife()
-            });
-          } else if (sup.id === "BRUTE") {
-            att.brute = true;
-            const text = `${att.name} activa FURIA BRUTA (x2 daño).`;
-            logs.push(text);
-            events.push({
-              kind: "buff",
-              attUid: att.uid,
-              defUid: att.uid,
-              popup: "FURIA x2",
-              popupColor: "#fb923c",
-              text,
-              lifeMap: snapLife()
-            });
-          }
-        }
-
-        const coef = 0.2 + att.wp.deg * 0.05;
-        let raw = (att.wp.deg + att.stats.force * coef) * (0.8 + rng.rand() * 0.4);
-        if (att.brute) { raw *= 2; att.brute = false; }
-        raw *= att.stats.dmgCoef[att.wp.dt] ?? 1;
-        raw -= def.stats.armor;
-
-        const dodgeChance = Math.min(Math.max(def.stats.dodge + def.wp.dod + (def.stats.agility - att.stats.agility) * 2 - att.wp.rap, 0), 80) / 100;
-        const parryChance = Math.min(Math.max(def.stats.parry + def.wp.par - att.wp.per, 0), 75) / 100;
-
-        let kind = "hit";
-        let popup = "";
-        let popupColor = "#f87171";
-        let text = "";
-
-        if (rng.rand() < dodgeChance) {
-          kind = "dodge";
-          popup = "ESQUIVA";
-          popupColor = "#93c5fd";
-          text = `${def.name} esquiva a ${att.name}.`;
-        } else if (rng.rand() < parryChance) {
-          kind = "parry";
-          popup = "PARADA";
-          popupColor = "#c4b5fd";
-          text = `${def.name} para el ataque de ${att.name} (${att.wp.id}).`;
-        } else {
-          const dmg = Math.max(1, Math.floor(raw));
-          def.life -= dmg;
-          if (def.life <= 0 && def.stats.flSurvival) {
-            def.life = 1;
-            def.stats.flSurvival = false;
-            popup = `-${dmg} (1 PV!)`;
-            popupColor = "#fde047";
-            text = `${att.name} golpea por ${dmg}, ¡${def.name} aguanta con 1 PV!`;
-          } else {
-            popup = `-${dmg}`;
-            popupColor = "#f87171";
-            text = `${att.name} ataca a ${def.name} con ${att.wp.id} por ${dmg} daño.`;
-          }
-        }
-
-        logs.push(text);
-        events.push({
-          kind,
-          attUid: att.uid,
-          defUid: def.uid,
-          weaponId: att.wp.id,
-          weaponColor: att.wp.color,
-          isThrow: att.wp.type === "Throw",
-          popup,
-          popupColor,
-          text,
-          lifeMap: snapLife()
-        });
-
-        const ct = 0.25 + (20 / (10 + att.stats.speed)) * 0.75;
-        att.init += att.wp.tempo * ct + rng.random(10);
-      }
-
-      if (winner === null) {
-        const pSum = units.filter((u) => u.team === 0).reduce((a, b) => a + Math.max(0, b.life), 0);
-        const eSum = units.filter((u) => u.team === 1).reduce((a, b) => a + Math.max(0, b.life), 0);
-        winner = pSum >= eSum ? 0 : 1;
-      }
-
-      logs.push(winner === 0 ? ">>> ¡Victoria!" : ">>> Derrota.");
-      return { winner, units, events, logs };
+      return null;
     }
 
-    // Renderizado animado en Canvas
-    const canvas = document.getElementById("gameCanvas");
-    const ctx = canvas.getContext("2d");
+    function attackOrSiege(townId, mode) {
+      const town = state.towns.find((t) => t.id === townId);
+      if (!town) return;
 
-    function drawScene(units, lifeMap, activeEvent, progress) {
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
+      const army = getArmySummary();
+      const needed = town.sieged ? Math.max(12, Math.floor(town.defense * 0.65)) : town.defense;
+      const rKey = TOWN_TYPES[town.type].resKey;
+      const rLabel = TOWN_TYPES[town.type].resLabel;
 
-      // Fondo de arena
-      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.76);
-      sky.addColorStop(0, "#17253b");
-      sky.addColorStop(1, "#0d1522");
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, w, h * 0.76);
-
-      const floor = ctx.createLinearGradient(0, h * 0.76, 0, h);
-      floor.addColorStop(0, "#334155");
-      floor.addColorStop(1, "#1e293b");
-      ctx.fillStyle = floor;
-      ctx.fillRect(0, h * 0.76, w, h * 0.24);
-
-      // Línea central de arena
-      ctx.strokeStyle = "rgba(148,163,184,0.22)";
-      ctx.setLineDash([6, 6]);
-      ctx.beginPath();
-      ctx.moveTo(w / 2, h * 0.45);
-      ctx.lineTo(w / 2, h * 0.94);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      for (const u of units) {
-        const hp = lifeMap ? (lifeMap[u.uid] ?? 0) : u.life;
-        if (hp <= 0) continue;
-
-        let x = u.baseX;
-        let y = u.baseY;
-        let shakeX = 0;
-
-        if (activeEvent && activeEvent.attUid === u.uid && !activeEvent.isThrow) {
-          const target = units.find((t) => t.uid === activeEvent.defUid);
-          if (target) {
-            const lunge = Math.sin(progress * Math.PI);
-            const meetX = target.baseX + (u.team === 0 ? -42 : 42);
-            x = u.baseX + (meetX - u.baseX) * lunge;
-          }
-        }
-
-        if (activeEvent && activeEvent.defUid === u.uid && activeEvent.kind === "hit") {
-          shakeX = Math.sin(progress * Math.PI * 6) * 6 * (1 - progress);
-        }
-
-        const r = u.isPet ? 13 : 21;
-
-        // Sombra
-        ctx.fillStyle = "rgba(0,0,0,0.4)";
-        ctx.beginPath();
-        ctx.ellipse(x + shakeX, y + r + 3, r * 0.95, 5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Cuerpo
-        ctx.fillStyle = u.bodyColor;
-        ctx.beginPath();
-        ctx.arc(x + shakeX, y, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = "#f8fafc";
-        ctx.stroke();
-
-        // Arma visible en mano
-        if (!u.isPet) {
-          const dir = u.team === 0 ? 1 : -1;
-          const swing = activeEvent && activeEvent.attUid === u.uid ? Math.sin(progress * Math.PI) * 0.9 : 0;
-          ctx.save();
-          ctx.translate(x + shakeX + dir * (r - 2), y - 2);
-          ctx.rotate(dir * (0.35 + swing));
-          ctx.fillStyle = u.wp.color || "#e2e8f0";
-          ctx.fillRect(0, -3, dir * 22, 6);
-          ctx.restore();
-        }
-
-        // Proyectil si es arma arrojadiza
-        if (activeEvent && activeEvent.isThrow && activeEvent.attUid === u.uid) {
-          const target = units.find((t) => t.uid === activeEvent.defUid);
-          if (target) {
-            const px = u.baseX + (target.baseX - u.baseX) * progress;
-            const py = u.baseY - 12 - Math.sin(progress * Math.PI) * 24;
-            ctx.fillStyle = activeEvent.weaponColor || "#fde047";
-            ctx.beginPath();
-            ctx.arc(px, py, 6, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
-        // Barra de vida
-        const bw = u.isPet ? 38 : 58;
-        const bh = 6;
-        const bx = x + shakeX - bw / 2;
-        const by = y - r - 17;
-        const ratio = Math.max(0, Math.min(1, hp / u.maxLife));
-
-        ctx.fillStyle = "#090d14";
-        ctx.fillRect(bx, by, bw, bh);
-        ctx.fillStyle = u.team === 0 ? "#22c55e" : "#ef4444";
-        ctx.fillRect(bx, by, bw * ratio, bh);
-
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`${u.name} ${hp}/${u.maxLife}`, x + shakeX, by - 4);
-      }
-
-      // Texto flotante de daño / esquiva / parada
-      if (activeEvent && activeEvent.popup) {
-        const defUnit = units.find((u) => u.uid === activeEvent.defUid);
-        if (defUnit) {
-          const py = defUnit.baseY - 46 - progress * 22;
-          ctx.globalAlpha = Math.max(0, 1 - progress * 0.85);
-          ctx.font = "bold 15px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillStyle = activeEvent.popupColor || "#fde047";
-          ctx.fillText(activeEvent.popup, defUnit.baseX, py);
-          ctx.globalAlpha = 1;
-        }
-      }
-    }
-
-    function concludeFight(match) {
-      const banner = document.getElementById("bannerVal");
-      if (match.winner === 0) {
-        state.coins += 65;
-        state.lvl += 1;
-        banner.textContent = `¡Victoria! +65 monedas y subes a Nivel ${state.lvl}.`;
-        banner.style.color = "#4ade80";
-      } else {
-        state.coins += 20;
-        banner.textContent = "Derrota. Recibes +20 monedas de recompensa.";
-        banner.style.color = "#f87171";
-      }
-      saveState();
-      renderUI();
-      document.getElementById("logVal").innerHTML = match.logs.map((l) => `<div>${l}</div>`).join("");
-      document.getElementById("matchInfo").textContent = "Finalizado";
-      fighting = false;
-      setControlsDisabled(false);
-    }
-
-    function runFight(instant = false) {
-      if (fighting) return;
-      cancelAnimationFrame(rafId);
-      fighting = true;
-      setControlsDisabled(true);
-
-      const enemy = makeEnemy(state.lvl);
-      const match = buildCombatSequence(state, enemy);
-      const logEl = document.getElementById("logVal");
-      logEl.innerHTML = "";
-      document.getElementById("bannerVal").textContent = "";
-      document.getElementById("matchInfo").textContent = `${enemy.name}`;
-
-      if (instant || match.events.length === 0) {
-        const lastMap = match.events.length ? match.events[match.events.length - 1].lifeMap : {};
-        drawScene(match.units, lastMap, null, 1);
-        concludeFight(match);
-        return;
-      }
-
-      let evIndex = 0;
-      let evStart = performance.now();
-      let currentLife = {};
-      for (const u of match.units) currentLife[u.uid] = u.life;
-
-      function tick(now) {
-        const duration = 340 / speedMult;
-        const elapsed = now - evStart;
-        const progress = Math.min(1, elapsed / duration);
-        const ev = match.events[evIndex];
-
-        if (progress >= 0.5 && ev && ev.lifeMap) {
-          currentLife = ev.lifeMap;
-        }
-
-        drawScene(match.units, currentLife, ev, progress);
-
-        if (elapsed >= duration) {
-          if (ev && ev.lifeMap) currentLife = ev.lifeMap;
-          if (ev && ev.text) {
-            const line = document.createElement("div");
-            line.textContent = ev.text;
-            logEl.appendChild(line);
-            logEl.scrollTop = logEl.scrollHeight;
-          }
-          evIndex++;
-          evStart = now;
-        }
-
-        if (evIndex < match.events.length) {
-          rafId = requestAnimationFrame(tick);
-        } else {
-          drawScene(match.units, currentLife, null, 1);
-          concludeFight(match);
-        }
-      }
-
-      rafId = requestAnimationFrame(tick);
-    }
-
-    // Tienda
-    function buyStat(key, cost) {
-      if (fighting || state.coins < cost) return;
-      state.coins -= cost;
-      state.baseCaracs[key] += 2;
-      saveState();
-      renderUI();
-    }
-
-    function buyOrEquipWeapon(id) {
-      if (fighting) return;
-      const wp = WEAPONS.find((w) => w.id === id);
-      if (!wp) return;
-      if (state.ownedWeapons.includes(id)) {
-        state.equippedWeapon = id;
+      if (army.power < needed) {
+        const lostName = loseOneUnit();
+        town.defense += 4;
+        logMsg(
+          `Ataque fallido a ${town.name} (Fuerza ${army.power} vs Defensa ${needed}).` +
+          (lostName ? ` Pierdes 1 unidad de ${lostName}.` : " No tenías unidades que perder.")
+        );
         saveState();
-        renderUI();
+        render();
         return;
       }
-      if (state.coins < wp.price) return;
-      state.coins -= wp.price;
-      state.ownedWeapons.push(id);
-      state.equippedWeapon = id;
+
+      if (mode === "loot") {
+        const looted = Math.min(town.stock, Math.max(15, Math.floor(town.stock * 0.45)));
+        town.stock -= looted;
+        state[rKey] += looted;
+        town.defense = Math.max(10, town.defense - 5);
+        logMsg(`¡Saqueaste ${town.name}! Obtuviste +${looted} de ${rLabel}.`);
+      } else if (mode === "siege") {
+        if (!town.sieged) {
+          town.sieged = true;
+          town.defense += 8;
+          logMsg(`¡${town.name} quedó SITIADO / MINANDO! Extraerá ${rLabel} cada día para ti.`);
+        } else {
+          const bonusLoot = Math.min(town.stock, 18);
+          town.stock -= bonusLoot;
+          state[rKey] += bonusLoot;
+          logMsg(`Reforzaste el asedio en ${town.name} y saqueaste +${bonusLoot} de ${rLabel}.`);
+        }
+      }
+
       saveState();
-      renderUI();
+      render();
     }
 
-    function buyFollower(id) {
-      if (fighting || state.ownedFollowers.includes(id)) return;
-      const fd = FOLLOWERS_DB[id];
-      if (!fd || state.coins < fd.price) return;
-      state.coins -= fd.price;
-      state.ownedFollowers.push(id);
+    function nextDay() {
+      const prod = getDailyProduction();
+      const army = getArmySummary();
+
+      state.food += prod.food - army.foodUpkeep;
+      state.wood += prod.wood;
+      state.iron += prod.iron;
+      state.gold += prod.gold - army.goldUpkeep;
+
+      if (state.food < 0) {
+        state.food = 0;
+        const lostName = loseOneUnit();
+        if (lostName) {
+          logMsg(`Faltó comida al cerrar el día: perdiste 1 unidad de ${lostName}.`);
+        }
+      }
+
+      if (state.gold < 0) {
+        state.gold = 0;
+        const lostName = loseOneUnit();
+        if (lostName) {
+          logMsg(`Faltó oro de mantenimiento: perdiste 1 unidad de ${lostName}.`);
+        }
+      }
+
+      for (const town of state.towns) {
+        if (town.sieged) {
+          const rKey = TOWN_TYPES[town.type].resKey;
+          const rLabel = TOWN_TYPES[town.type].resLabel;
+          logMsg(`Minado en ${town.name}: sumaste +${town.mineYield} de ${rLabel} a la producción diaria.`);
+        } else {
+          town.stock += 7;
+        }
+      }
+
+      state.day += 1;
+      logMsg(
+        `Día ${state.day}: +${prod.food} comida (-${army.foodUpkeep} gasto), ` +
+        `+${prod.wood} madera, +${prod.iron} hierro, +${prod.gold} oro (-${army.goldUpkeep} gasto).`
+      );
       saveState();
-      renderUI();
+      render();
     }
 
-    function buySkill(id) {
-      if (fighting) return;
-      const sk = SKILLS_DB.find((s) => s.id === id);
-      if (!sk || state.coins < sk.price) return;
-      if (state.ownedPermanents.includes(id) || state.ownedSupers.includes(id)) return;
-      state.coins -= sk.price;
-      if (sk.kind === "perm") state.ownedPermanents.push(id);
-      if (sk.kind === "super") state.ownedSupers.push(id);
+    function buyTroop(key) {
+      const t = TROOP_TYPES.find((x) => x.key === key);
+      if (!t) return;
+      if (state.gold < t.cost.gold || state.iron < t.cost.iron || state.wood < t.cost.wood) return;
+
+      state.gold -= t.cost.gold;
+      state.iron -= t.cost.iron;
+      state.wood -= t.cost.wood;
+      state.troops[key] = (state.troops[key] || 0) + 1;
+      logMsg(`Reclutaste +1 ${t.name} (${t.era}, +${t.power} fuerza).`);
       saveState();
-      renderUI();
+      render();
     }
 
-    function setControlsDisabled(dis) {
-      document.getElementById("fightBtn").disabled = dis;
-      document.getElementById("instantBtn").disabled = dis;
-      document.getElementById("resetBtn").disabled = dis;
-      renderUI();
+    function buyMineUpgrade() {
+      const wCost = 35 * state.mineLevel;
+      const iCost = 25 * state.mineLevel;
+      const gCost = 25 * state.mineLevel;
+      if (state.wood < wCost || state.iron < iCost || state.gold < gCost) return;
+
+      state.wood -= wCost;
+      state.iron -= iCost;
+      state.gold -= gCost;
+      state.mineLevel += 1;
+      logMsg(`Mejoraste la infraestructura de extracción a Nivel ${state.mineLevel}.`);
+      saveState();
+      render();
     }
 
-    function renderUI() {
-      const s = calcStats(state);
-      document.getElementById("coinsVal").textContent = state.coins;
-      document.getElementById("lvlTag").textContent = `Nv. ${state.lvl}`;
-      document.getElementById("eqWeaponVal").textContent = state.equippedWeapon;
+    function render() {
+      const tInfo = TOWN_TYPES[state.homeType] || TOWN_TYPES.iron;
+      const prod = getDailyProduction();
+      const army = getArmySummary();
 
-      document.getElementById("statsGrid").innerHTML = `
-        <div class="stat-box"><span>VIDA MÁX</span><strong>${s.maxLife}</strong></div>
-        <div class="stat-box"><span>FUERZA</span><strong>${s.force}</strong></div>
-        <div class="stat-box"><span>AGILIDAD</span><strong>${s.agility}</strong></div>
-        <div class="stat-box"><span>VELOCIDAD</span><strong>${s.speed}</strong></div>
-        <div class="stat-box"><span>PARADA</span><strong>${s.parry}</strong></div>
-        <div class="stat-box"><span>ARMADURA</span><strong>${s.armor}</strong></div>
+      document.getElementById("homeTypeBadge").textContent = `Especialidad: ${tInfo.label}`;
+      document.getElementById("homeTypeSelect").value = state.homeType;
+
+      document.getElementById("resGrid").innerHTML = `
+        <div class="box"><small class="muted">DÍA</small><div><strong>${state.day}</strong></div></div>
+        <div class="box"><small class="muted">FUERZA TOTAL</small><div><strong>${army.power}</strong> (${army.totalUnits} und.)</div></div>
+        <div class="box"><small class="muted">COMIDA</small><div><strong>${state.food}</strong> <small class="muted">(+${prod.food} / -${army.foodUpkeep})</small></div></div>
+        <div class="box"><small class="muted">HIERRO</small><div><strong>${state.iron}</strong> <small class="muted">(+${prod.iron}/día)</small></div></div>
+        <div class="box"><small class="muted">MADERA</small><div><strong>${state.wood}</strong> <small class="muted">(+${prod.wood}/día)</small></div></div>
+        <div class="box"><small class="muted">ORO</small><div><strong>${state.gold}</strong> <small class="muted">(+${prod.gold} / -${army.goldUpkeep})</small></div></div>
       `;
 
-      document.getElementById("weaponsList").innerHTML = state.ownedWeapons
-        .map((w) => `<span class="badge ${state.equippedWeapon === w ? "eq" : ""}">${w}${state.equippedWeapon === w ? " ★" : ""}</span>`)
-        .join("");
+      document.getElementById("ratesBox").innerHTML = `
+        Extracción / Canteras: <strong>Nv. ${state.mineLevel}</strong> · Principal de tu pueblo: <strong>${tInfo.resLabel}</strong>
+      `;
 
-      document.getElementById("followersList").innerHTML = (state.ownedFollowers.length ? state.ownedFollowers : ["Ninguna"])
-        .map((f) => `<span class="badge">${FOLLOWERS_DB[f]?.name || f}</span>`)
-        .join("");
+      document.getElementById("troopsSummary").innerHTML = TROOP_TYPES.map((t) => {
+        const c = state.troops[t.key] || 0;
+        const isMod = t.era === "Moderna";
+        return `<span class="pill ${isMod ? "modern" : ""}">${t.name}: <strong>${c}</strong></span>`;
+      }).join("");
 
-      const extras = [...state.ownedSupers, ...state.ownedPermanents];
-      document.getElementById("skillsList").innerHTML = (extras.length ? extras : ["Ninguno"])
-        .map((x) => `<span class="badge">${x}</span>`)
-        .join("");
+      document.getElementById("townsBox").innerHTML = state.towns.map((t) => {
+        const info = TOWN_TYPES[t.type];
+        const reqDef = t.sieged ? Math.max(12, Math.floor(t.defense * 0.65)) : t.defense;
+        return `
+          <div class="town-item">
+            <div>
+              <strong>${t.name}</strong>
+              <span class="pill">${info.resLabel}</span>
+              ${t.sieged ? `<span class="pill siege">MINANDO (+${t.mineYield}/día)</span>` : ""}
+              <div class="muted" style="margin-top:3px;">
+                Defensa: <strong>${reqDef}</strong> · Reserva: <strong>${t.stock}</strong> ${info.resLabel}
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              <button class="red" onclick="attackOrSiege('${t.id}', 'loot')">Saquear</button>
+              <button class="amber" onclick="attackOrSiege('${t.id}', 'siege')">${t.sieged ? "Reforzar" : "Sitiar/Minar"}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
 
-      const statItems = [
-        { k: "force", label: "+2 Fuerza base", cost: 70 },
-        { k: "agility", label: "+2 Agilidad base", cost: 70 },
-        { k: "speed", label: "+2 Velocidad base", cost: 70 },
-        { k: "lifeMax", label: "+2 Vida base", cost: 65 }
-      ];
+      const wUp = 35 * state.mineLevel;
+      const iUp = 25 * state.mineLevel;
+      const gUp = 25 * state.mineLevel;
+      const canUpMine = state.wood >= wUp && state.iron >= iUp && state.gold >= gUp;
 
-      document.getElementById("statShop").innerHTML = statItems.map((it) => `
-        <div class="shop-row">
-          <div>${it.label}<span class="shop-meta">Costo: ${it.cost} monedas</span></div>
-          <button onclick="buyStat('${it.k}', ${it.cost})" ${fighting || state.coins < it.cost ? "disabled" : ""}>Comprar</button>
+      const troopRows = TROOP_TYPES.map((t) => {
+        const canBuy = state.gold >= t.cost.gold && state.iron >= t.cost.iron && state.wood >= t.cost.wood;
+        const parts = [];
+        if (t.cost.gold) parts.push(`${t.cost.gold} oro`);
+        if (t.cost.iron) parts.push(`${t.cost.iron} hierro`);
+        if (t.cost.wood) parts.push(`${t.cost.wood} madera`);
+        return `
+          <div class="row">
+            <div>
+              <strong>${t.name}</strong>
+              <span class="pill ${t.era === "Moderna" ? "modern" : ""}">${t.era} · +${t.power} Fza</span>
+              <span class="muted" style="display:block;font-size:11px;">
+                Costo: ${parts.join(" · ")} | Mant./día: ${t.foodUpkeep} com, ${t.goldUpkeep} oro
+              </span>
+            </div>
+            <button onclick="buyTroop('${t.key}')" ${canBuy ? "" : "disabled"}>Reclutar</button>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("shopBox").innerHTML = `
+        ${troopRows}
+        <div class="row">
+          <div>
+            <strong>Mejorar Extracción (Nv. ${state.mineLevel + 1})</strong>
+            <span class="muted" style="display:block;font-size:11px;">
+              Costo: ${wUp} madera · ${iUp} hierro · ${gUp} oro
+            </span>
+          </div>
+          <button class="green" onclick="buyMineUpgrade()" ${canUpMine ? "" : "disabled"}>Mejorar</button>
         </div>
-      `).join("");
-
-      document.getElementById("weaponShop").innerHTML = WEAPONS.filter((w) => w.id !== "HANDS").map((w) => {
-        const owned = state.ownedWeapons.includes(w.id);
-        const eq = state.equippedWeapon === w.id;
-        return `
-          <div class="shop-row">
-            <div>
-              <strong>${w.id}</strong>
-              <span class="shop-meta">Daño ${w.deg} · Tempo ${w.tempo} · ${w.type === "Throw" ? "Arrojadiza" : "Cuerpo a cuerpo"} · ${w.price} mon.</span>
-            </div>
-            <button onclick="buyOrEquipWeapon('${w.id}')" ${fighting || eq || (!owned && state.coins < w.price) ? "disabled" : ""}>
-              ${eq ? "Equipada" : owned ? "Equipar" : "Comprar"}
-            </button>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("followerShop").innerHTML = Object.values(FOLLOWERS_DB).map((fd) => {
-        const owned = state.ownedFollowers.includes(fd.id);
-        return `
-          <div class="shop-row">
-            <div>
-              <strong>${fd.name}</strong>
-              <span class="shop-meta">PV ${fd.life} · Fue ${fd.force} · Vel ${fd.speed} · ${fd.price} mon.</span>
-            </div>
-            <button onclick="buyFollower('${fd.id}')" ${fighting || owned || state.coins < fd.price ? "disabled" : ""}>
-              ${owned ? "Comprada" : "Comprar"}
-            </button>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("skillShop").innerHTML = SKILLS_DB.map((sk) => {
-        const owned = state.ownedPermanents.includes(sk.id) || state.ownedSupers.includes(sk.id);
-        return `
-          <div class="shop-row">
-            <div>
-              <strong>${sk.label}</strong>
-              <span class="shop-meta">${sk.kind === "super" ? "Súper activo" : "Permanente"} · ${sk.price} mon.</span>
-            </div>
-            <button onclick="buySkill('${sk.id}')" ${fighting || owned || state.coins < sk.price ? "disabled" : ""}>
-              ${owned ? "Comprado" : "Comprar"}
-            </button>
-          </div>
-        `;
-      }).join("");
+      `;
     }
 
-    document.getElementById("fightBtn").addEventListener("click", () => runFight(false));
-    document.getElementById("instantBtn").addEventListener("click", () => runFight(true));
-
-    document.querySelectorAll("[data-speed]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        speedMult = Number(btn.dataset.speed);
-        document.querySelectorAll("[data-speed]").forEach((b) => b.classList.remove("active-speed"));
-        btn.classList.add("active-speed");
-      });
+    document.getElementById("homeTypeSelect").addEventListener("change", (e) => {
+      state.homeType = e.target.value;
+      logMsg(`Especialidad del pueblo cambiada a: ${TOWN_TYPES[state.homeType].label}.`);
+      saveState();
+      render();
     });
 
+    document.getElementById("nextDayBtn").addEventListener("click", nextDay);
     document.getElementById("resetBtn").addEventListener("click", () => {
-      if (fighting) return;
-      localStorage.removeItem(SAVE_KEY);
+      localStorage.removeItem(STORAGE_KEY);
       state = defaultState();
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      document.getElementById("bannerVal").textContent = "";
-      document.getElementById("logVal").textContent = "Partida reiniciada.";
-      renderUI();
+      document.getElementById("logBox").textContent = "Reino reiniciado.";
+      render();
     });
 
-    renderUI();
+    render();
   </script>
 </body>
 </html>
