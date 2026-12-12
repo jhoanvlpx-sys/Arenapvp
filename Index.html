@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Bruto HTML5 — Prototipo con Tienda</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #14171c;
+      color: #f1f5f9;
+      margin: 0;
+      padding: 16px;
+    }
+    h1, h2, h3 { margin: 0 0 10px; }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: #1e242d;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #1e242d;
+      border: 1px solid #2d3643;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 11px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button:hover { background: #1d4ed8; }
+    button:disabled { background: #3b4252; cursor: not-allowed; opacity: 0.7; }
+    button.secondary { background: #374151; }
+    button.secondary:hover { background: #4b5563; }
+    button.fight-btn { background: #16a34a; font-weight: bold; padding: 10px 16px; }
+    button.fight-btn:hover { background: #15803d; }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid #2a323e;
+      font-size: 13px;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .log {
+      background: #0f1216;
+      border-radius: 8px;
+      padding: 10px;
+      max-height: 340px;
+      overflow-y: auto;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block;
+      background: #2b3544;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      margin: 2px 4px 2px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div>
+      <h1>El Bruto HTML5 — Tienda & Arena</h1>
+      <small>Prototipo basado en Data.hx, Gladiator.hx y Arena.hx</small>
+    </div>
+    <div>
+      <strong>Monedas: <span id="coinsDisplay">0</span></strong>
+      <button class="secondary" id="resetSaveBtn">Reiniciar partida</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- ESTADO DEL BRUTO -->
+    <div class="card">
+      <h2>Tu Bruto</h2>
+      <div class="stat-grid" id="statsBox"></div>
+      <div>
+        <strong>Arma equipada:</strong> <span id="equippedWeaponLabel">HANDS</span>
+      </div>
+      <div style="margin-top: 8px;">
+        <strong>Armas compradas:</strong>
+        <div id="ownedWeaponsBox"></div>
+      </div>
+      <div style="margin-top: 8px;">
+        <strong>Bonos / Súpers / Mascotas:</strong>
+        <div id="ownedExtrasBox"></div>
+      </div>
+      <div style="margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="fight-btn" id="fightBtn">Pelear en la Arena (+60 monedas al ganar)</button>
+      </div>
+    </div>
+
+    <!-- TIENDA -->
+    <div class="card">
+      <h2>Tienda (Sin azar)</h2>
+      <h3>Mejorar características</h3>
+      <div id="statShopBox"></div>
+
+      <h3 style="margin-top: 14px;">Armas</h3>
+      <div id="weaponShopBox"></div>
+
+      <h3 style="margin-top: 14px;">Súpers y Permanentes</h3>
+      <div id="bonusShopBox"></div>
+    </div>
+
+    <!-- COMBATE -->
+    <div class="card">
+      <h2>Historial de Combate</h2>
+      <div id="fightResultBanner" style="margin-bottom: 8px; font-weight: bold;"></div>
+      <div class="log" id="combatLog">Pulsa "Pelear en la Arena" para iniciar un combate.</div>
+    </div>
+  </div>
+
+  <script>
+    // 1. DATOS BASE (traducidos de Data.hx)
+    const WEAPONS = [
+      { id: "HANDS", deg: 5, tempo: 120, rip: 0, zone: 0, rap: 20, dod: 10, per: 0, par: -25, dis: 5, combo: 0, dt: 0, type: "Brawl", price: 0 },
+      { id: "KNIFE", deg: 7, tempo: 60, rip: 0, zone: 0, rap: 50, dod: 10, per: 0, par: 0, dis: 0, combo: 30, dt: 1, type: "Brawl", price: 80 },
+      { id: "SWORD", deg: 10, tempo: 120, rip: 10, zone: 1, rap: 0, dod: 0, per: 0, par: 15, dis: 15, combo: 0, dt: 1, type: "Brawl", price: 100 },
+      { id: "STICK", deg: 6, tempo: 100, rip: 30, zone: 3, rap: 0, dod: 5, per: 0, par: 25, dis: 25, combo: 10, dt: 2, type: "Brawl", price: 90 },
+      { id: "AXE", deg: 17, tempo: 150, rip: 0, zone: 1, rap: 0, dod: 0, per: 0, par: -10, dis: 0, combo: 0, dt: 3, type: "Brawl", price: 160 },
+      { id: "TRIDENT", deg: 14, tempo: 140, rip: 5, zone: 3, rap: 0, dod: 0, per: 0, par: 0, dis: 20, combo: 0, dt: 2, type: "Brawl", price: 220 },
+      { id: "SCIMETAR", deg: 10, tempo: 80, rip: 0, zone: 1, rap: 20, dod: 0, per: 0, par: 10, dis: 0, combo: 15, dt: 1, type: "Brawl", price: 260 },
+      { id: "WHIP", deg: 10, tempo: 150, rip: -10, zone: 5, rap: 30, dod: 30, per: -20, par: -20, dis: 30, combo: 35, dt: 7, type: "Brawl", price: 330 },
+      { id: "HAMMER", deg: 55, tempo: 230, rip: -20, zone: 1, rap: -30, dod: -40, per: 50, par: -50, dis: 10, combo: -40, dt: 4, type: "Brawl", price: 350 },
+      { id: "SHURIKEN", deg: 3, tempo: 12, rip: 0, zone: 0, rap: 0, dod: 15, per: 0, par: -10, dis: -50, combo: 30, dt: 6, type: "Throw", price: 240 }
+    ];
+
+    const FOLLOWERS = {
+      DOG_0: { force: 6, agility: 5, speed: 3, lifeMax: -6, counter: 0, riposte: 0, combo: 10, parry: 0, dodge: 0, init: 10, dw: "FANGS", price: 150 },
+      PANTHER: { force: 23, agility: 16, speed: 24, lifeMax: -4, counter: 0, riposte: 0, combo: 60, parry: 0, dodge: 20, init: 60, dw: "FANGS", price: 650 },
+      BEAR: { force: 40, agility: 2, speed: 1, lifeMax: 10, counter: 0, riposte: 0, combo: -20, parry: 0, dodge: 0, init: 360, dw: "HANDS", price: 700 }
+    };
+
+    const SUPERS = [
+      { id: "BOMB", toss: 2, use: 2, price: 240 },
+      { id: "MEDECINE", toss: 5, use: 1, price: 180 },
+      { id: "BRUTE", toss: 5, use: 1, price: 170 }
+    ];
+
+    const PERMANENTS_SHOP = [
+      { id: "SUPER_FORCE", label: "Súper Fuerza (+3 y x1.5)", price: 260 },
+      { id: "SUPER_AGILITY", label: "Súper Agilidad (+3 y x1.5)", price: 260 },
+      { id: "SUPER_SPEED", label: "Súper Velocidad (+3 y x1.5)", price: 260 },
+      { id: "SUPER_LIFE", label: "Súper Vida (+3 y x1.5)", price: 260 },
+      { id: "SHIELD", label: "Escudo (+45 Parada)", price: 220 },
+      { id: "ARMOR", label: "Armadura (+5 Armadura)", price: 240 },
+      { id: "VANDALISM", label: "Vandalismo (rompe armas rivales)", price: 300 },
+      { id: "SURVIVAL", label: "Supervivencia (evita 1 muerte a 1 PV)", price: 320 }
+    ];
+
+    const STORAGE_KEY = "el_bruto_html5_save_v1";
+
+    function defaultSave() {
+      return {
+        coins: 250,
+        lvl: 1,
+        baseCaracs: { force: 4, agility: 4, speed: 4, lifeMax: 4 },
+        equippedWeapon: "HANDS",
+        ownedWeapons: ["HANDS"],
+        ownedSupers: [],
+        ownedPermanents: [],
+        ownedFollowers: []
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultSave();
+        return { ...defaultSave(), ...JSON.parse(raw) };
+      } catch {
+        return defaultSave();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // 2. CONSTRUCCIÓN DE ESTADÍSTICAS (traducido de Gladiator.hx)
+    function buildGladiatorStats(profile) {
+      let force = profile.baseCaracs.force;
+      let agility = profile.baseCaracs.agility;
+      let speed = profile.baseCaracs.speed;
+      let lifeMax = profile.baseCaracs.lifeMax;
+
+      let multiForce = 1.0;
+      let multiAgility = 1.0;
+      let multiSpeed = 1.0;
+      let multiLifeMax = 1.0;
+
+      let parry = 0;
+      let armor = 0;
+      let flVandalism = false;
+      let flSurvival = false;
+      const damageCoef = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+
+      for (const perm of profile.ownedPermanents || []) {
+        switch (perm) {
+          case "SUPER_FORCE":
+            force += 3;
+            multiForce *= 1.5;
+            break;
+          case "SUPER_AGILITY":
+            agility += 3;
+            multiAgility *= 1.5;
+            break;
+          case "SUPER_SPEED":
+            speed += 3;
+            multiSpeed *= 1.5;
+            break;
+          case "SUPER_LIFE":
+            lifeMax += 3;
+            multiLifeMax *= 1.5;
+            break;
+          case "SHIELD":
+            parry += 45;
+            break;
+          case "ARMOR":
+            armor += 5;
+            multiSpeed *= 0.9;
+            break;
+          case "VANDALISM":
+            flVandalism = true;
+            break;
+          case "SURVIVAL":
+            flSurvival = true;
+            break;
+        }
+      }
+
+      force = Math.floor(force * multiForce);
+      agility = Math.floor(agility * multiAgility);
+      speed = Math.floor(speed * multiSpeed);
+      lifeMax = Math.floor(lifeMax * multiLifeMax);
+
+      const maxLife = Math.floor(50 + (lifeMax + (profile.lvl || 1) * 0.25) * 6);
+
+      return {
+        force,
+        agility,
+        speed,
+        lifeMax,
+        maxLife,
+        parry,
+        armor,
+        flVandalism,
+        flSurvival,
+        damageCoef
+      };
+    }
+
+    // 3. MOTOR DE COMBATE (traducido de Arena.hx)
+    function createRng(seedVal = 1) {
+      let s = (seedVal >>> 0) || 1;
+      return {
+        rand() {
+          s = (1664525 * s + 1013904223) >>> 0;
+          return s / 4294967296;
+        },
+        random(max) {
+          if (max <= 0) return 0;
+          return Math.floor(this.rand() * max);
+        }
+      };
+    }
+
+    function runArenaFight(playerProfile, enemyProfile) {
+      const rng = createRng(Date.now() % 1000000);
+      const pStats = buildGladiatorStats(playerProfile);
+      const eStats = buildGladiatorStats(enemyProfile);
+
+      const pWp = WEAPONS.find((w) => w.id === playerProfile.equippedWeapon) || WEAPONS[0];
+      const eWp = WEAPONS.find((w) => w.id === enemyProfile.equippedWeapon) || WEAPONS[0];
+
+      const fighters = [
+        {
+          id: 1,
+          name: "Tu Bruto",
+          team: 0,
+          wp: { ...pWp },
+          life: pStats.maxLife,
+          maxLife: pStats.maxLife,
+          stats: pStats,
+          init: rng.rand() * 10
+        },
+        {
+          id: 2,
+          name: enemyProfile.name || "Rival",
+          team: 1,
+          wp: { ...eWp },
+          life: eStats.maxLife,
+          maxLife: eStats.maxLife,
+          stats: eStats,
+          init: rng.rand() * 10
+        }
+      ];
+
+      const log = [];
+      let winnerTeam = null;
+
+      for (let turn = 0; turn < 300; turn++) {
+        fighters.sort((a, b) => (a.init < b.init ? -1 : 1));
+        const att = fighters[0];
+        const def = fighters[1];
+        if (!att || !def || att.life <= 0 || def.life <= 0) break;
+
+        const coef = 0.2 + att.wp.deg * 0.05;
+        let rawDmg = (att.wp.deg + att.stats.force * coef) * (0.8 + rng.rand() * 0.4);
+        rawDmg *= att.stats.damageCoef[att.wp.dt] ?? 1;
+        rawDmg -= def.stats.armor;
+
+        const dodgeChance = Math.min(Math.max(def.stats.dodge + def.wp.dod + (def.stats.agility - att.stats.agility) * 2 - att.wp.rap, 0), 85) / 100;
+        const parryChance = Math.min(Math.max(def.stats.parry + def.wp.par - att.wp.per, 0), 75) / 100;
+
+        if (rng.rand() < dodgeChance) {
+          log.push(`[Init ${Math.floor(att.init)}] ${def.name} ESQUIVÓ el ataque de ${att.name} (${att.wp.id}).`);
+        } else if (rng.rand() < parryChance) {
+          log.push(`[Init ${Math.floor(att.init)}] ${def.name} PARÓ el ataque de ${att.name} (${att.wp.id}).`);
+        } else {
+          let dmg = Math.max(1, Math.floor(rawDmg));
+          def.life -= dmg;
+          if (def.life <= 0 && def.stats.flSurvival) {
+            def.life = 1;
+            def.stats.flSurvival = false;
+            log.push(`[Init ${Math.floor(att.init)}] ${att.name} golpea con ${att.wp.id} por ${dmg} daño, ¡pero ${def.name} resiste con 1 PV por Supervivencia!`);
+          } else {
+            log.push(`[Init ${Math.floor(att.init)}] ${att.name} golpea a ${def.name} con ${att.wp.id} por ${dmg} daño (PV rival: ${Math.max(0, def.life)}).`);
+          }
+        }
+
+        const ct = 0.25 + (20 / (10 + att.stats.speed)) * 0.75;
+        att.init += att.wp.tempo * ct + rng.random(10);
+
+        if (def.life <= 0) {
+          winnerTeam = att.team;
+          log.push(`>>> ${att.name} gana el combate.`);
+          break;
+        }
+      }
+
+      if (winnerTeam === null) {
+        winnerTeam = fighters[0].life >= fighters[1].life ? fighters[0].team : fighters[1].team;
+        log.push(`>>> Fin por límite de turnos. Ganador: ${fighters[0].life >= fighters[1].life ? fighters[0].name : fighters[1].name}.`);
+      }
+
+      return { winnerTeam, log };
+    }
+
+    function generateEnemyForLevel(lvl) {
+      const poolWeapons = WEAPONS.slice(1);
+      const wp = poolWeapons[(lvl + Math.floor(Math.random() * poolWeapons.length)) % poolWeapons.length];
+      return {
+        name: `Bruto Nv.${lvl}`,
+        lvl,
+        equippedWeapon: wp.id,
+        ownedPermanents: lvl >= 3 ? ["LEATHER_SKIN"] : [],
+        baseCaracs: {
+          force: 3 + lvl * 2,
+          agility: 3 + lvl * 2,
+          speed: 3 + lvl * 2,
+          lifeMax: 3 + lvl * 2
+        }
+      };
+    }
+
+    // 4. ACCIONES DE TIENDA Y RENDERIZADO
+    function buyStat(statKey, cost) {
+      if (state.coins < cost) return;
+      state.coins -= cost;
+      state.baseCaracs[statKey] += 2;
+      saveState();
+      render();
+    }
+
+    function buyOrEquipWeapon(weapon) {
+      if (state.ownedWeapons.includes(weapon.id)) {
+        state.equippedWeapon = weapon.id;
+        saveState();
+        render();
+        return;
+      }
+      if (state.coins < weapon.price) return;
+      state.coins -= weapon.price;
+      state.ownedWeapons.push(weapon.id);
+      state.equippedWeapon = weapon.id;
+      saveState();
+      render();
+    }
+
+    function buyPermanent(perm) {
+      if (state.ownedPermanents.includes(perm.id) || state.coins < perm.price) return;
+      state.coins -= perm.price;
+      state.ownedPermanents.push(perm.id);
+      saveState();
+      render();
+    }
+
+    function render() {
+      const stats = buildGladiatorStats(state);
+      document.getElementById("coinsDisplay").textContent = state.coins;
+      document.getElementById("equippedWeaponLabel").textContent = state.equippedWeapon;
+
+      document.getElementById("statsBox").innerHTML = `
+        <div><strong>Nivel:</strong> ${state.lvl}</div>
+        <div><strong>Vida Máx:</strong> ${stats.maxLife}</div>
+        <div><strong>Fuerza:</strong> ${stats.force}</div>
+        <div><strong>Agilidad:</strong> ${stats.agility}</div>
+        <div><strong>Velocidad:</strong> ${stats.speed}</div>
+        <div><strong>Parada / Armadura:</strong> ${stats.parry} / ${stats.armor}</div>
+      `;
+
+      document.getElementById("ownedWeaponsBox").innerHTML = state.ownedWeapons
+        .map((w) => `<span class="badge">${w}${state.equippedWeapon === w ? " (Equipada)" : ""}</span>`)
+        .join("");
+
+      document.getElementById("ownedExtrasBox").innerHTML =
+        (state.ownedPermanents.length ? state.ownedPermanents : ["Ninguno"])
+          .map((p) => `<span class="badge">${p}</span>`)
+          .join("");
+
+      const statDefs = [
+        { key: "force", label: "+2 Fuerza base", cost: 70 },
+        { key: "agility", label: "+2 Agilidad base", cost: 70 },
+        { key: "speed", label: "+2 Velocidad base", cost: 70 },
+        { key: "lifeMax", label: "+2 Vida base", cost: 65 }
+      ];
+
+      document.getElementById("statShopBox").innerHTML = statDefs
+        .map(
+          (s) => `
+          <div class="item-row">
+            <span>${s.label} — <strong>${s.cost}</strong> mon.</span>
+            <button onclick="buyStat('${s.key}', ${s.cost})" ${state.coins < s.cost ? "disabled" : ""}>Comprar</button>
+          </div>`
+        )
+        .join("");
+
+      document.getElementById("weaponShopBox").innerHTML = WEAPONS.filter((w) => w.id !== "HANDS")
+        .map((w) => {
+          const owned = state.ownedWeapons.includes(w.id);
+          const equipped = state.equippedWeapon === w.id;
+          let btnText = `Comprar (${w.price})`;
+          let disabled = state.coins < w.price;
+          if (owned) {
+            btnText = equipped ? "Equipada" : "Equipar";
+            disabled = equipped;
+          }
+          return `
+            <div class="item-row">
+              <span><strong>${w.id}</strong> (Daño ${w.deg}, Tempo ${w.tempo})</span>
+              <button onclick='buyOrEquipWeapon(${JSON.stringify(w)})' ${disabled ? "disabled" : ""}>${btnText}</button>
+            </div>`;
+        })
+        .join("");
+
+      document.getElementById("bonusShopBox").innerHTML = PERMANENTS_SHOP.map((p) => {
+        const owned = state.ownedPermanents.includes(p.id);
+        return `
+          <div class="item-row">
+            <span>${p.label} — <strong>${p.price}</strong> mon.</span>
+            <button onclick='buyPermanent(${JSON.stringify(p)})' ${owned || state.coins < p.price ? "disabled" : ""}>
+              ${owned ? "Comprado" : "Comprar"}
+            </button>
+          </div>`;
+      }).join("");
+    }
+
+    document.getElementById("fightBtn").addEventListener("click", () => {
+      const enemy = generateEnemyForLevel(state.lvl);
+      const res = runArenaFight(state, enemy);
+      const banner = document.getElementById("fightResultBanner");
+      const logBox = document.getElementById("combatLog");
+
+      if (res.winnerTeam === 0) {
+        state.coins += 60;
+        state.lvl += 1;
+        banner.textContent = "¡Victoria! Ganaste +60 monedas y subiste a Nivel " + state.lvl + ".";
+        banner.style.color = "#4ade80";
+      } else {
+        state.coins += 15;
+        banner.textContent = "Derrota. Recibiste +15 monedas de consuelo.";
+        banner.style.color = "#f87171";
+      }
+
+      saveState();
+      render();
+      logBox.innerHTML = res.log.map((line) => `<div>${line}</div>`).join("");
+    });
+
+    document.getElementById("resetSaveBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultSave();
+      render();
+      document.getElementById("fightResultBanner").textContent = "";
+      document.getElementById("combatLog").textContent = "Partida reiniciada.";
+    });
+
+    render();
+  </script>
+</body>
+</html>
